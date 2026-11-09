@@ -27,6 +27,8 @@
     --urgent: #ab2b1f;
     --urgent-bg: #fbeae8;
     --neutral-bg: #eef0f2;
+    --good: #1d7a3a;
+    --good-bg: #e3f4e8;
     --row-hover: #eef2f6;
     --detail-bg: #f8f9fb;
     padding-top: env(safe-area-inset-top, 0px);
@@ -46,6 +48,8 @@
       --urgent: #f85149;
       --urgent-bg: #2d1416;
       --neutral-bg: #1c2128;
+      --good: #3fb950;
+      --good-bg: #12261a;
       --row-hover: #1b2128;
       --detail-bg: #12171d;
       color-scheme: dark;
@@ -64,6 +68,8 @@
     --urgent: #f85149;
     --urgent-bg: #2d1416;
     --neutral-bg: #1c2128;
+    --good: #3fb950;
+    --good-bg: #12261a;
     --row-hover: #1b2128;
     --detail-bg: #12171d;
     color-scheme: dark;
@@ -86,6 +92,8 @@
     text-wrap: balance;
   }
   .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+  #nameField { margin-bottom: 20px; }
 
   .stats {
     display: flex;
@@ -256,15 +264,85 @@
   }
   .error-msg { color: var(--urgent); }
 
+  /* team status (stored in Firebase - see team.js) */
+  .col-team { white-space: nowrap; }
+  select.team-status {
+    min-width: 0;
+    width: 116px;
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  select.team-status[data-status="reviewed"] { color: var(--text); background: var(--neutral-bg); }
+  select.team-status[data-status="bidding"],
+  select.team-status[data-status="submitted"] { color: var(--accent); background: var(--accent-bg); border-color: var(--accent); }
+  select.team-status[data-status="won"] { color: var(--good); background: var(--good-bg); border-color: var(--good); }
+  select.team-status[data-status="lost"] { color: var(--urgent); background: var(--urgent-bg); }
+  select.team-status[data-status="passed"] { color: var(--muted); background: var(--neutral-bg); text-decoration: line-through; }
+  select.team-status option { color: var(--text); background: var(--panel); text-decoration: none; }
+  tbody tr.bid.passed > td:not(.col-team) { opacity: 0.55; }
+  .note-count { display: block; color: var(--muted); font-size: 11px; margin: 3px 0 0 8px; }
+
+  .team-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 12px 14px;
+    margin: 0 0 18px;
+    max-width: 75ch;
+  }
+  .team-box h3 { margin-top: 0; }
+  .history { list-style: none; margin: 0 0 12px; padding: 0; font-size: 12px; color: var(--muted); }
+  .history li { padding: 1px 0; }
+  .notes { list-style: none; margin: 0 0 10px; padding: 0; }
+  .notes li { padding: 6px 0; border-top: 1px solid var(--border); }
+  .notes li:first-child { border-top: 0; }
+  .notes .who { font-size: 12px; color: var(--muted); }
+  .notes .who strong { color: var(--text); font-weight: 600; }
+  .notes .text { white-space: pre-wrap; word-break: break-word; }
+  .notes-empty { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  .note-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .note-form textarea {
+    flex: 1 1 280px;
+    min-height: 56px;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font: 13px/1.4 var(--font-body);
+  }
+  .team-error { color: var(--urgent); font-size: 12px; margin: 6px 0 0; }
+  input[type="text"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    min-width: 140px;
+  }
+
   [hidden] { display: none !important; }
 
   @media (max-width: 760px) {
     .stat { flex: 1 1 0; min-width: 0; padding: 10px 12px; }
     .col-source, .col-date, .col-status { display: none; }
-    .col-title { min-width: 0; }
+    .col-title { min-width: 0; overflow-wrap: anywhere; }
     .col-title .src-inline { display: inline; }
     .filters { gap: 10px; }
-    select, input[type="search"], input[type="date"] { min-width: 0; width: 100%; }
+    select, input[type="search"], input[type="date"], input[type="text"] { min-width: 0; width: 100%; }
+    select.team-status { width: 92px; padding: 3px 4px; }
+    tbody td, thead th { padding: 8px 6px; }
+    thead th { white-space: normal; }
+    .col-due .due-text { max-width: 80px; }
+    .col-link { display: none; } /* the open row still links to the posting */
+    #nameField { width: 100%; margin-bottom: 16px; }
     .field { flex: 1 1 140px; }
     .detail-grid { grid-template-columns: 1fr; gap: 2px; }
     .detail-grid dd { margin-bottom: 8px; }
@@ -273,13 +351,22 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>RFP Monitor</h1>
-  <p class="subtitle" id="subtitle">Loading...</p>
+  <div class="head">
+    <div>
+      <h1>RFP Monitor</h1>
+      <p class="subtitle" id="subtitle">Loading...</p>
+    </div>
+    <div class="field" id="nameField" hidden>
+      <label for="fName">Your name, shown on your status changes &amp; notes</label>
+      <input type="text" id="fName" maxlength="60" autocomplete="name" placeholder="e.g. Jordan S.">
+    </div>
+  </div>
 
   <div class="stats" id="stats" hidden>
     <div class="stat"><div class="num" id="statShown">0</div><div class="label">bids shown</div></div>
     <div class="stat warn"><div class="num" id="statSoon">0</div><div class="label">due within 7 days</div></div>
     <div class="stat"><div class="num" id="statSources">0</div><div class="label">sources</div></div>
+    <div class="stat" id="statNoneBox" hidden><div class="num" id="statNone">0</div><div class="label">no team status yet</div></div>
   </div>
 
   <div class="panel">
@@ -308,6 +395,15 @@
           <option value="source">Source</option>
         </select>
       </div>
+      <div class="field" id="teamFilterField" hidden>
+        <label for="fTeam" title="In progress = Reviewed, Bidding or Submitted">Team status</label>
+        <select id="fTeam">
+          <option value="__all__">All</option>
+          <option value="__none__">No status yet</option>
+          <option value="__active__">In progress</option>
+          <option value="__open__">Hide passed &amp; lost</option>
+        </select>
+      </div>
       <label class="check"><input type="checkbox" id="fHidePast" checked> Hide past due</label>
       <button class="btn" id="resetBtn">Reset</button>
       <button class="btn primary" id="csvBtn" title="Download every bid currently shown, with all captured fields">Download CSV</button>
@@ -323,8 +419,9 @@
           <th class="col-source">Source</th>
           <th>Bid</th>
           <th>Due</th>
+          <th class="col-team" hidden>Team status</th>
           <th class="col-status">Status / type</th>
-          <th></th>
+          <th class="col-link"></th>
         </tr>
       </thead>
       <tbody id="resultsBody"></tbody>
@@ -340,10 +437,19 @@
   "use strict";
 
   var DATA_URL = "data/bids.json";
-  var COLS = 6;
   var URL_RE = /https?:\/\/[^\s<>"]+/g;
+  var NAME_KEY = "rfpMonitor.name";
+  var ACTIVE_STATUSES = ["reviewed", "bidding", "submitted"];
 
-  var state = { rows: [], dates: [], sources: [], activeSources: {}, openKey: null, shown: [] };
+  // api/statuses/team/detail are only set once Firebase connects (team.js) -
+  // until then, or if it never does, the page is the plain read-only list
+  var state = {
+    rows: [], dates: [], sources: [], activeSources: {}, openKey: null, shown: [],
+    api: null,       // team.js connection
+    statuses: [],    // [{ id, label }]
+    team: {},        // bidId -> bidState doc (status, statusBy, noteCount, ...)
+    detail: null     // { key, node, unsub } for the open detail row, kept across re-renders
+  };
 
   // normalized columns first in the CSV, then every original scraped field
   var CSV_COLS = [
@@ -376,7 +482,36 @@
     return node;
   }
 
-  function rowKey(r) { return r.Date + "|" + r.Source + "|" + r.Reference + "|" + r.Title; }
+  function rowKey(r) { return r.Id || (r.Date + "|" + r.Source + "|" + r.Reference + "|" + r.Title); }
+
+  function colCount() { return state.api ? 7 : 6; }
+
+  function teamStatus(r) { return (r.Id && state.team[r.Id] && state.team[r.Id].status) || ""; }
+
+  function statusLabel(id) {
+    for (var i = 0; i < state.statuses.length; i++) if (state.statuses[i].id === id) return state.statuses[i].label;
+    return id || "No status";
+  }
+
+  function fmtTime(ts) {
+    if (!ts || typeof ts.toDate !== "function") return "";
+    return ts.toDate().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  // localStorage can throw (private windows, blocked site data) - the name is
+  // only a convenience, so just fall back to asking again
+  function loadName() { try { return localStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } }
+  function saveName(n) { try { localStorage.setItem(NAME_KEY, n); } catch (e) {} }
+
+  // honour-system attribution: there's no sign-in, so people just say who they are
+  function requireName() {
+    var n = $("fName").value.trim();
+    if (!n) {
+      n = (window.prompt("Your name (shown next to your status changes and notes):") || "").trim().slice(0, 60);
+      if (n) { $("fName").value = n; saveName(n); }
+    }
+    return n;
+  }
 
   function todayIso() {
     var d = new Date();
@@ -418,6 +553,7 @@
   function baseFiltered() {
     var dateSel = $("fDate").value;
     var hidePast = $("fHidePast").checked;
+    var teamSel = state.api ? $("fTeam").value : "__all__";
     var terms = $("fSearch").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return state.rows.filter(function (r) {
       if (dateSel === "__range__") {
@@ -426,6 +562,13 @@
         if ($("fTo").value && r.Date > $("fTo").value) return false;
       } else if (dateSel !== "__all__" && r.Date !== dateSel) return false;
       if (hidePast && r._days !== null && r._days < 0) return false;
+      if (teamSel !== "__all__") {
+        var st = teamStatus(r);
+        if (teamSel === "__none__") { if (st) return false; }
+        else if (teamSel === "__active__") { if (ACTIVE_STATUSES.indexOf(st) === -1) return false; }
+        else if (teamSel === "__open__") { if (st === "passed" || st === "lost") return false; }
+        else if (st !== teamSel) return false;
+      }
       if (terms.length) {
         var hay = searchText(r);
         for (var i = 0; i < terms.length; i++) if (hay.indexOf(terms[i]) === -1) return false;
@@ -486,14 +629,20 @@
     $("statShown").textContent = rows.length;
     $("statSoon").textContent = rows.filter(function (r) { return r._days !== null && r._days >= 0 && r._days <= 7; }).length;
     $("statSources").textContent = uniqueSorted(rows.map(function (r) { return r.Source; })).length;
+    $("statNone").textContent = rows.filter(function (r) { return !teamStatus(r); }).length;
 
     $("emptyMsg").hidden = rows.length !== 0;
     $("resultsTable").hidden = rows.length === 0;
 
+    // live updates from other people re-render the table; keep a half-typed
+    // note (and the cursor in it) intact across that
+    var focus = saveFocus();
+    var detailShown = false;
     var tbody = $("resultsBody");
     tbody.innerHTML = "";
     rows.forEach(function (r) {
-      var tr = el("tr", { "class": "bid" + (r._days !== null && r._days < 0 ? " past" : "") });
+      var cls = "bid" + (r._days !== null && r._days < 0 ? " past" : "") + (teamStatus(r) === "passed" ? " passed" : "");
+      var tr = el("tr", { "class": cls });
       tr.appendChild(el("td", { "class": "col-date" }, r.Date || ""));
       tr.appendChild(el("td", { "class": "col-source" }, r.Source || ""));
 
@@ -516,6 +665,8 @@
       if (badge) due.appendChild(el("span", { "class": "badge " + badge.cls }, badge.text));
       tr.appendChild(due);
 
+      if (state.api) tr.appendChild(teamCell(r));
+
       var st = el("td", { "class": "col-status" });
       [r.Status, r.Type].filter(Boolean).forEach(function (v) { st.appendChild(el("span", { "class": "tag" }, v)); });
       if (r.Budget) st.appendChild(el("div", { "class": "meta" }, r.Budget));
@@ -537,15 +688,135 @@
 
       if (state.openKey === rowKey(r)) {
         tr.classList.add("open");
-        tbody.appendChild(detailRow(r));
+        tbody.appendChild(openDetail(r));
+        detailShown = true;
       }
     });
+    if (!detailShown) closeDetail();
+    restoreFocus(focus);
+  }
+
+  function saveFocus() {
+    var a = document.activeElement;
+    if (!state.detail || !a || !state.detail.node.contains(a)) return null;
+    return { el: a, start: a.selectionStart, end: a.selectionEnd };
+  }
+
+  function restoreFocus(f) {
+    if (!f || !document.body.contains(f.el) || document.activeElement === f.el) return;
+    f.el.focus({ preventScroll: true });
+    if (f.start != null) { try { f.el.setSelectionRange(f.start, f.end); } catch (e) {} }
+  }
+
+  // the open detail row is built once and re-attached on later renders, so its
+  // live notes listener and the note being typed survive updates coming in
+  function openDetail(r) {
+    var key = rowKey(r);
+    if (state.detail && state.detail.key === key) return state.detail.node;
+    closeDetail();
+    state.detail = { key: key, node: null, unsub: null };
+    state.detail.node = detailRow(r);
+    return state.detail.node;
+  }
+
+  function closeDetail() {
+    if (state.detail && state.detail.unsub) state.detail.unsub();
+    state.detail = null;
+  }
+
+  function teamCell(r) {
+    var td = el("td", { "class": "col-team" });
+    if (!r.Id) return td;
+    var cur = teamStatus(r);
+    var sel = el("select", { "class": "team-status", "data-status": cur, "aria-label": "Team status: " + (r.Title || r.Reference || "bid") });
+    sel.appendChild(el("option", { value: "" }, cur ? "Clear status" : "Set status..."));
+    state.statuses.forEach(function (s) { sel.appendChild(el("option", { value: s.id }, s.label)); });
+    sel.value = cur;
+    // don't let clicks/keys on the dropdown also open/close the row
+    sel.addEventListener("click", function (e) { e.stopPropagation(); });
+    sel.addEventListener("keydown", function (e) { e.stopPropagation(); });
+    sel.addEventListener("change", function () {
+      var value = sel.value;
+      var name = requireName();
+      if (!name) { sel.value = cur; return; }
+      sel.setAttribute("data-status", value);
+      state.api.setStatus(r.Id, value, cur, name).catch(function (err) {
+        sel.value = cur;
+        sel.setAttribute("data-status", cur);
+        window.alert("Couldn't save that status: " + err.message);
+      });
+    });
+    td.appendChild(sel);
+    var n = (state.team[r.Id] || {}).noteCount || 0;
+    if (n) td.appendChild(el("span", { "class": "note-count" }, n + " note" + (n === 1 ? "" : "s")));
+    return td;
+  }
+
+  function teamBox(r) {
+    var box = el("div", { "class": "team-box" });
+    box.appendChild(el("h3", {}, "Team status & notes"));
+    var history = el("ul", { "class": "history" });
+    var notesEmpty = el("p", { "class": "notes-empty" }, "Loading notes...");
+    var notes = el("ul", { "class": "notes" });
+    var form = el("div", { "class": "note-form" });
+    var ta = el("textarea", { maxlength: "2000", placeholder: "Add a note for the team (Ctrl+Enter to post)", "aria-label": "New note" });
+    var btn = el("button", { type: "button", "class": "btn primary" }, "Add note");
+    var err = el("p", { "class": "team-error" });
+    err.hidden = true;
+    form.appendChild(ta);
+    form.appendChild(btn);
+    [history, notesEmpty, notes, form, err].forEach(function (n) { box.appendChild(n); });
+
+    function showError(e) { err.hidden = false; err.textContent = e.message || String(e); }
+
+    function post() {
+      var text = ta.value.trim();
+      if (!text) return;
+      var name = requireName();
+      if (!name) return;
+      err.hidden = true;
+      ta.value = ""; // the note shows in the list right away; put the text back if the save fails
+      state.api.addNote(r.Id, text, name).catch(function (e) {
+        if (!ta.value) ta.value = text;
+        showError(new Error("Couldn't save your note: " + e.message));
+      });
+    }
+    btn.addEventListener("click", post);
+    ta.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); post(); }
+    });
+
+    var unsub = state.api.watchBid(r.Id, function (list) {
+      notes.innerHTML = "";
+      notesEmpty.hidden = list.length > 0;
+      notesEmpty.textContent = "No notes yet.";
+      list.forEach(function (n) {
+        var li = el("li");
+        var who = el("div", { "class": "who" });
+        who.appendChild(el("strong", {}, n.by || "Someone"));
+        who.appendChild(document.createTextNode(" · " + fmtTime(n.at)));
+        li.appendChild(who);
+        // user-entered text: built as DOM nodes, never innerHTML
+        li.appendChild(appendLinkified(el("div", { "class": "text" }), n.text || ""));
+        notes.appendChild(li);
+      });
+    }, function (list) {
+      history.innerHTML = "";
+      list.forEach(function (h) {
+        var what = h.status ? statusLabel(h.status) : "Status cleared";
+        history.appendChild(el("li", {}, what + " · " + (h.by || "Someone") + " · " + fmtTime(h.at)));
+      });
+    }, showError);
+    if (state.detail) state.detail.unsub = unsub;
+    return box;
   }
 
   function detailRow(r) {
     var tr = el("tr", { "class": "detail-row" });
-    var td = el("td", { colspan: String(COLS) });
+    var td = el("td", { colspan: String(colCount()) });
     var box = el("div", { "class": "detail" });
+
+    if (state.api && r.Id) box.appendChild(teamBox(r));
 
     if (r.Description) {
       box.appendChild(el("h3", {}, "Description"));
@@ -584,8 +855,25 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
-  function buildCsv(rows) {
+  // notesById is null when Firebase isn't connected: no team columns at all.
+  // Otherwise the team's columns go right after Reference.
+  function buildCsv(rows, notesById) {
     var cols = CSV_COLS.slice();
+    if (notesById) {
+      cols.splice(4, 0, ["_TeamStatus", "Team status"], ["_TeamBy", "Status set by"],
+        ["_TeamAt", "Status updated"], ["_TeamNotes", "Team notes"]);
+      rows = rows.map(function (r) {
+        var t = (r.Id && state.team[r.Id]) || {};
+        return Object.assign({}, r, {
+          _TeamStatus: t.status ? statusLabel(t.status) : "",
+          _TeamBy: t.status ? t.statusBy : "",
+          _TeamAt: t.status ? fmtTime(t.statusAt) : "",
+          _TeamNotes: ((r.Id && notesById[r.Id]) || []).map(function (n) {
+            return fmtTime(n.at) + " " + (n.by || "") + ": " + (n.text || "");
+          }).join("\n")
+        });
+      });
+    }
     var taken = {};
     cols.forEach(function (c) { taken[c[1]] = true; });
     // every original field any exported row has; a field whose name matches a
@@ -622,8 +910,21 @@
 
   function downloadCsv() {
     if (!state.shown.length) return;
+    var rows = state.shown.slice();
+    if (!state.api) { saveCsv(buildCsv(rows, null)); return; }
+    var btn = $("csvBtn");
+    btn.disabled = true;
+    state.api.fetchAllNotes().then(function (notesById) {
+      saveCsv(buildCsv(rows, notesById));
+    }, function (err) {
+      saveCsv(buildCsv(rows, {}));
+      window.alert("Notes couldn't be loaded, so this CSV has team statuses but no notes (" + err.message + ").");
+    }).then(function () { btn.disabled = state.shown.length === 0; });
+  }
+
+  function saveCsv(text) {
     // BOM so Excel opens the file as UTF-8 instead of mangling accents/dashes
-    var blob = new Blob(["﻿" + buildCsv(state.shown)], { type: "text/csv;charset=utf-8" });
+    var blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = el("a", { href: url, download: csvFileName() });
     document.body.appendChild(a);
@@ -639,6 +940,7 @@
     $("fSearch").value = "";
     $("fSort").value = "due";
     $("fHidePast").checked = true;
+    $("fTeam").value = "__all__";
     state.activeSources = {};
     state.openKey = null;
   }
@@ -664,13 +966,57 @@
       : "No bids recorded yet.";
     $("stats").hidden = false;
 
-    ["fDate", "fFrom", "fTo", "fSort", "fHidePast"].forEach(function (id) { $(id).addEventListener("change", render); });
+    ["fDate", "fFrom", "fTo", "fSort", "fHidePast", "fTeam"].forEach(function (id) { $(id).addEventListener("change", render); });
     $("fSearch").addEventListener("input", render);
     $("resetBtn").addEventListener("click", function () { resetFilters(); render(); });
     $("csvBtn").addEventListener("click", downloadCsv);
 
     resetFilters();
     render();
+    connectTeam();
+  }
+
+  // Team status + notes (Firebase - see team.js). Optional: with no config,
+  // or if Firebase can't be reached, the page just stays the read-only list.
+  function connectTeam() {
+    import("./firebase-config.js").then(function (cfg) {
+      if (!cfg.firebaseConfig) return;
+      return import("./team.js").then(function (team) {
+        return team.connect(cfg.firebaseConfig, cfg.appCheckSiteKey).then(function (api) {
+          state.statuses = team.STATUSES;
+          api.watchStates(function (states) {
+            state.team = states;
+            if (!state.api) enableTeamUi(api);
+            render();
+          }, teamFailed);
+        });
+      });
+    }).catch(teamFailed);
+  }
+
+  function teamFailed(err) {
+    console.warn("Team status unavailable:", err);
+    var wasOn = !!state.api;
+    state.api = null;
+    state.team = {};
+    setTeamUiHidden(true);
+    $("subtitle").textContent += " Team status couldn't be loaded (" + err.message + ").";
+    if (wasOn) { closeDetail(); render(); }
+  }
+
+  function enableTeamUi(api) {
+    state.api = api;
+    var f = $("fTeam");
+    state.statuses.forEach(function (s) { f.appendChild(el("option", { value: s.id }, s.label)); });
+    $("fName").value = loadName();
+    $("fName").addEventListener("change", function () { saveName($("fName").value.trim()); });
+    setTeamUiHidden(false);
+    closeDetail(); // an already-open detail row was built without the notes box
+  }
+
+  function setTeamUiHidden(hidden) {
+    ["teamFilterField", "nameField", "statNoneBox"].forEach(function (id) { $(id).hidden = hidden; });
+    document.querySelector("thead th.col-team").hidden = hidden;
   }
 
   fetch(DATA_URL, { cache: "no-store" })
